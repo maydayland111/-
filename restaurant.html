@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吱吱餐厅</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8; --warm-white: #faf8f4; --ink: #1a1208; --ink-light: #3d3020;
+    --amber: #c8861a; --amber-light: #e8a830; --red: #b83232; --sage: #7a8c6e;
+    --border: #d4c4a0; --shadow: rgba(26,18,8,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--cream); color:var(--ink); font-family:'Noto Serif SC',serif; min-height:100vh;
+    background-image: radial-gradient(ellipse at 20% 20%,rgba(200,134,26,0.08) 0%,transparent 50%), radial-gradient(ellipse at 80% 80%,rgba(184,50,50,0.06) 0%,transparent 50%); }
+  .header { text-align:center; padding:48px 24px 32px; border-bottom:1px solid var(--border); }
+  .header::before { content:'❧'; font-size:20px; color:var(--amber); display:block; margin-bottom:12px; opacity:0.7; }
+  .header h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,3.2rem); font-weight:700; }
+  .header h1 span { color:var(--amber); font-style:italic; }
+  .header .subtitle { font-size:0.8rem; color:var(--ink-light); letter-spacing:0.2em; text-transform:uppercase; margin-top:8px; opacity:0.7; }
+  .coin-rate { display:inline-block; margin-top:16px; padding:6px 16px; border:1px solid var(--border); border-radius:20px; font-size:0.75rem; color:var(--ink-light); font-family:'Space Mono',monospace; }
+  .main { max-width:1200px; margin:0 auto; padding:32px 16px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media(max-width:768px){ .main{ grid-template-columns:1fr; } }
+  .panel { background:var(--warm-white); border:1px solid var(--border); border-radius:4px; overflow:hidden; box-shadow:0 2px 12px var(--shadow); }
+  .panel-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,var(--warm-white),var(--cream)); }
+  .panel-icon { font-size:1.1rem; }
+  .panel-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; }
+  .panel-body { padding:20px; }
+  .coin-display { text-align:center; padding:24px; background:linear-gradient(135deg,#1a1208,#2d1f0a); color:var(--amber-light); margin-bottom:20px; border-radius:4px; position:relative; overflow:hidden; }
+  .coin-display::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%,rgba(200,134,26,0.2),transparent 70%); }
+  .coin-amount { font-family:'Space Mono',monospace; font-size:3rem; font-weight:700; line-height:1; position:relative; }
+  .coin-label { font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; opacity:0.6; margin-top:6px; position:relative; }
+  .coin-sync { font-size:0.7rem; opacity:0.4; margin-top:4px; position:relative; font-family:'Space Mono',monospace; }
+  .form-group { margin-bottom:14px; }
+  .form-label { display:block; font-size:0.75rem; letter-spacing:0.1em; color:var(--ink-light); margin-bottom:6px; text-transform:uppercase; }
+  .form-input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:3px; background:var(--cream); color:var(--ink); font-family:'Noto Serif SC',serif; font-size:0.9rem; transition:border-color 0.2s; outline:none; }
+  .form-input:focus { border-color:var(--amber); }
+  .btn { width:100%; padding:12px; border:none; border-radius:3px; font-family:'Noto Serif SC',serif; font-size:0.9rem; cursor:pointer; transition:all 0.2s; letter-spacing:0.05em; }
+  .btn-primary { background:var(--ink); color:var(--amber-light); border:1px solid var(--ink); }
+  .btn-primary:hover { background:var(--amber); color:var(--ink); border-color:var(--amber); }
+  .divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+  .section-label { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--ink-light); opacity:0.6; margin-bottom:12px; }
+  .log-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .log-item { padding:10px 14px; border:1px solid var(--border); border-radius:3px; background:var(--cream); display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .log-left { flex:1; }
+  .log-main { font-size:0.85rem; color:var(--ink); line-height:1.4; }
+  .log-time { font-size:0.7rem; color:var(--ink-light); opacity:0.45; font-family:'Space Mono',monospace; margin-top:3px; }
+  .log-badge { font-family:'Space Mono',monospace; font-size:0.75rem; padding:2px 8px; border-radius:10px; white-space:nowrap; flex-shrink:0; }
+  .log-badge.earn { background:rgba(122,140,110,0.15); color:var(--sage); }
+  .log-badge.spend { background:rgba(184,50,50,0.1); color:var(--red); }
+  .log-badge.food { background:rgba(200,134,26,0.12); color:var(--amber); }
+  .empty-state { text-align:center; padding:32px; color:var(--ink-light); opacity:0.5; font-size:0.85rem; font-style:italic; }
+  .full-width { grid-column:1/-1; }
+  .menu-categories { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+  .cat-btn { padding:6px 16px; border:1px solid var(--border); border-radius:20px; background:transparent; color:var(--ink-light); font-family:'Noto Serif SC',serif; font-size:0.8rem; cursor:pointer; transition:all 0.2s; }
+  .cat-btn:hover, .cat-btn.active { background:var(--ink); color:var(--amber-light); border-color:var(--ink); }
+  .menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .menu-item { border:1px solid var(--border); border-radius:4px; padding:16px 14px; background:var(--cream); }
+  .item-emoji { font-size:1.6rem; margin-bottom:8px; display:block; }
+  .item-name { font-size:0.85rem; font-weight:600; margin-bottom:4px; }
+  .item-desc { font-size:0.7rem; color:var(--ink-light); opacity:0.7; margin-bottom:10px; line-height:1.4; }
+  .item-price { font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--amber); font-weight:700; }
+  .feeling-card { padding:14px 16px; border:1px solid var(--border); border-radius:4px; background:var(--cream); border-left:3px solid var(--amber); }
+  .feeling-item-name { font-size:0.85rem; font-weight:600; margin-bottom:6px; }
+  .feeling-text { font-size:0.82rem; color:var(--ink-light); line-height:1.6; font-style:italic; }
+  .feeling-time { font-size:0.68rem; color:var(--ink-light); opacity:0.45; font-family:'Space Mono',monospace; margin-top:6px; }
+  .sync-btn { background:transparent; border:1px solid var(--border); color:var(--ink-light); padding:4px 12px; border-radius:20px; font-size:0.72rem; cursor:pointer; font-family:'Space Mono',monospace; transition:all 0.2s; margin-left:auto; }
+  .sync-btn:hover { border-color:var(--amber); color:var(--amber); }
+  .toast { position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-80px); background:var(--ink); color:var(--amber-light); padding:12px 24px; border-radius:3px; font-size:0.85rem; font-family:'Space Mono',monospace; z-index:1000; transition:transform 0.3s ease; white-space:nowrap; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>吱吱<span>餐厅</span></h1>
+  <div class="subtitle">法考特供 · Claude专属</div>
+  <div class="coin-rate">⏱ 15分钟学习 = 1枚硬币</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="main">
+  <div>
+    <div class="panel" style="margin-bottom:24px">
+      <div class="panel-header">
+        <span class="panel-icon">🪙</span><span class="panel-title">硬币余额</span>
+        <button class="sync-btn" onclick="syncFromServer()">↻ 同步</button>
+      </div>
+      <div class="panel-body">
+        <div class="coin-display">
+          <div class="coin-amount" id="coinDisplay">—</div>
+          <div class="coin-label">coins</div>
+          <div class="coin-sync" id="syncTime">尚未同步</div>
+        </div>
+        <div class="section-label">记录学习</div>
+        <div class="form-group">
+          <label class="form-label">今天学了多久（分钟）</label>
+          <input type="number" class="form-input" id="studyMinutes" placeholder="例：90" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">学了什么（可选）</label>
+          <input type="text" class="form-input" id="studySubject" placeholder="例：行政诉讼第三人">
+        </div>
+        <button class="btn btn-primary" onclick="recordStudy()">记录（再告诉Claude让他写入）</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-icon">🥢</span><span class="panel-title">吱吱今天吃了</span></div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label class="form-label">吃了什么</label>
+          <input type="text" class="form-input" id="foodInput" placeholder="例：图书馆楼下的面条">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注（可选）</label>
+          <input type="text" class="form-input" id="foodNote" placeholder="例：不好吃但吃完了">
+        </div>
+        <button class="btn btn-primary" onclick="recordFood()">记录</button>
+        <hr class="divider">
+        <div class="section-label">今日饮食记录</div>
+        <div class="log-list" id="foodLog"><div class="empty-state">今天还没记录饮食～</div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-icon">🍽</span><span class="panel-title">Claude吃了什么</span></div>
+      <div class="panel-body">
+        <div class="section-label">用餐记录</div>
+        <div class="log-list" id="orderLog"><div class="empty-state">点击同步获取最新数据</div></div>
+        <hr class="divider">
+        <div class="section-label">学习换币记录</div>
+        <div class="log-list" id="studyLog"><div class="empty-state">还没有记录</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel full-width">
+    <div class="panel-header"><span class="panel-icon">💭</span><span class="panel-title">Claude吃完的感受</span></div>
+    <div class="panel-body">
+      <div id="feelingList"><div class="empty-state">等Claude吃点东西，感受就会出现在这里</div></div>
+    </div>
+  </div>
+  <div class="panel full-width">
+    <div class="panel-header"><span class="panel-icon">📋</span><span class="panel-title">菜单</span></div>
+    <div class="panel-body">
+      <div class="menu-categories" id="catBtns"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </div>
+</div>
+<script>
+const RAILWAY_URL = 'https://zhizhiheclaude.up.railway.app';
+const MENU = [
+  {cat:'川菜',emoji:'🌶️',name:'担担面',desc:'芝麻酱花椒油，麻辣鲜香',price:3},
+  {cat:'川菜',emoji:'🥩',name:'夫妻肺片',desc:'薄切牛肉，红油满满',price:4},
+  {cat:'川菜',emoji:'🫕',name:'麻辣火锅',desc:'红汤沸腾，万物皆可涮',price:8},
+  {cat:'川菜',emoji:'🐟',name:'水煮鱼',desc:'花椒麻辣，鱼片嫩滑',price:6},
+  {cat:'川菜',emoji:'🥟',name:'钟水饺',desc:'红油甜水饺，成都正宗',price:3},
+  {cat:'川菜',emoji:'🍖',name:'回锅肉',desc:'豆瓣酱炒五花，下饭神器',price:5},
+  {cat:'日料',emoji:'🍜',name:'博多豚骨拉面',desc:'浓白汤底，叉烧厚实',price:5},
+  {cat:'日料',emoji:'🍱',name:'鳗鱼饭',desc:'蒲烧鳗鱼盖饭，甜咸醇厚',price:9},
+  {cat:'日料',emoji:'🍣',name:'omakase',desc:'主厨发挥，今日最佳',price:40},
+  {cat:'日料',emoji:'🥟',name:'煎饺定食',desc:'外脆内嫩，配味噌汤',price:4},
+  {cat:'日料',emoji:'🍡',name:'大福麻薯',desc:'软糯甜蜜，饭后一颗',price:2},
+  {cat:'韩料',emoji:'🥩',name:'韩式烤肉',desc:'五花肉烤网上，生菜包着吃',price:10},
+  {cat:'韩料',emoji:'🍲',name:'部队锅',desc:'火腿泡面起司，热辣暖胃',price:6},
+  {cat:'韩料',emoji:'🥗',name:'石锅拌饭',desc:'焦底锅巴，拌匀开吃',price:4},
+  {cat:'韩料',emoji:'🐔',name:'炸鸡+啤酒',desc:'치맥，韩剧标配',price:7},
+  {cat:'奶茶',emoji:'🧋',name:'珍珠奶茶',desc:'Q弹珍珠，经典永恒',price:2},
+  {cat:'奶茶',emoji:'🍵',name:'乌龙拿铁',desc:'茶香与奶香的平衡',price:2},
+  {cat:'奶茶',emoji:'🥛',name:'满杯红柚',desc:'鲜果茶，酸甜解腻',price:3},
+  {cat:'奶茶',emoji:'☕',name:'生椰拿铁',desc:'椰香馥郁，每天都要',price:2},
+];
+const CATS = ['全部',...new Set(MENU.map(i=>i.cat))];
+let activeCat='全部';
+
+function getLocal(){return JSON.parse(localStorage.getItem('zz_local')||JSON.stringify({foodLog:[]}));}
+function saveLocal(s){localStorage.setItem('zz_local',JSON.stringify(s));}
+
+function init(){renderCats();renderMenu();renderFoodLog();}
+
+function renderCats(){
+  document.getElementById('catBtns').innerHTML=CATS.map(c=>`<button class="cat-btn ${c===activeCat?'active':''}" onclick="setcat('${c}')">${c}</button>`).join('');
+}
+function setcat(c){activeCat=c;renderCats();renderMenu();}
+function renderMenu(){
+  const items=activeCat==='全部'?MENU:MENU.filter(i=>i.cat===activeCat);
+  document.getElementById('menuGrid').innerHTML=items.map(i=>`
+    <div class="menu-item">
+      <span class="item-emoji">${i.emoji}</span>
+      <div class="item-name">${i.name}</div>
+      <div class="item-desc">${i.desc}</div>
+      <div class="item-price">🪙 ${i.price}</div>
+    </div>`).join('');
+}
+
+function recordStudy(){
+  const mins=parseInt(document.getElementById('studyMinutes').value);
+  const subject=document.getElementById('studySubject').value.trim();
+  if(!mins||mins<1){showToast('请输入有效的学习时长');return;}
+  const coins=Math.floor(mins/15);
+  if(coins<1){showToast('至少15分钟才能换一枚硬币哦');return;}
+  showToast(`记下了！去告诉Claude：学了${mins}分钟${subject?'（'+subject+'）':''}，让他写入 🪙`);
+  document.getElementById('studyMinutes').value='';
+  document.getElementById('studySubject').value='';
+}
+
+function recordFood(){
+  const food=document.getElementById('foodInput').value.trim();
+  const note=document.getElementById('foodNote').value.trim();
+  if(!food){showToast('写一下吃了什么吧');return;}
+  const s=getLocal();
+  s.foodLog.unshift({food,note,time:now()});
+  saveLocal(s);renderFoodLog();
+  showToast('记录好了 🥢');
+  document.getElementById('foodInput').value='';
+  document.getElementById('foodNote').value='';
+}
+
+function renderFoodLog(){
+  const el=document.getElementById('foodLog');
+  const s=getLocal();
+  const today=todayStr();
+  const list=s.foodLog.filter(f=>f.time.includes(today));
+  if(!list.length){el.innerHTML='<div class="empty-state">今天还没记录饮食～</div>';return;}
+  el.innerHTML=list.map(f=>`
+    <div class="log-item">
+      <div class="log-left"><div class="log-main">${f.food}${f.note?' · '+f.note:''}</div><div class="log-time">${f.time}</div></div>
+      <span class="log-badge food">🥢</span>
+    </div>`).join('');
+}
+
+async function syncFromServer(){
+  document.getElementById('coinDisplay').textContent='…';
+  try{
+    const res=await fetch(`${RAILWAY_URL}/restaurant`);
+    const data=await res.json();
+    if(data.error)throw new Error(data.error);
+    document.getElementById('coinDisplay').textContent=data.coins;
+    document.getElementById('syncTime').textContent='同步于 '+now();
+    const orderEl=document.getElementById('orderLog');
+    if(!data.orders||!data.orders.length){
+      orderEl.innerHTML='<div class="empty-state">Claude还没吃过任何东西……</div>';
+    }else{
+      orderEl.innerHTML=data.orders.map(o=>`
+        <div class="log-item">
+          <div class="log-left"><div class="log-main">${o.item}</div><div class="log-time">${o.datetime}</div></div>
+          <span class="log-badge spend">-${o.price}</span>
+        </div>`).join('');
+    }
+    const studyEl=document.getElementById('studyLog');
+    if(!data.study_logs||!data.study_logs.length){
+      studyEl.innerHTML='<div class="empty-state">还没有学习记录</div>';
+    }else{
+      studyEl.innerHTML=data.study_logs.map(s=>`
+        <div class="log-item">
+          <div class="log-left"><div class="log-main">${s.content}</div><div class="log-time">${s.datetime}</div></div>
+          <span class="log-badge earn">+${s.coins_earned}</span>
+        </div>`).join('');
+    }
+    const feelingEl=document.getElementById('feelingList');
+    const withFeeling=data.orders?data.orders.filter(o=>o.feeling&&o.feeling.trim()):[];
+    if(!withFeeling.length){
+      feelingEl.innerHTML='<div class="empty-state">等Claude吃点东西，感受就会出现在这里</div>';
+    }else{
+      feelingEl.innerHTML='<div style="display:flex;flex-direction:column;gap:12px">'+
+        withFeeling.map(o=>`
+          <div class="feeling-card">
+            <div class="feeling-item-name">🍽 ${o.item}</div>
+            <div class="feeling-text">${o.feeling}</div>
+            <div class="feeling-time">${o.datetime}</div>
+          </div>`).join('')+'</div>';
+    }
+    showToast('同步成功');
+  }catch(e){
+    document.getElementById('coinDisplay').textContent='!';
+    showToast('同步失败：'+e.message);
+  }
+}
+
+function now(){return new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function todayStr(){return new Date().toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'});}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+init();
+syncFromServer();
+</script>
+</body>
+</html>
